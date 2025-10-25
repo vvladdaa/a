@@ -1,0 +1,240 @@
+USE Academy;
+GO
+
+DROP TABLE IF EXISTS GroupsLectures;
+DROP TABLE IF EXISTS Lectures;
+DROP TABLE IF EXISTS Subjects;
+DROP TABLE IF EXISTS Groups;
+DROP TABLE IF EXISTS Teachers;
+DROP TABLE IF EXISTS Departments;
+DROP TABLE IF EXISTS Faculties;
+GO
+
+CREATE TABLE Faculties (
+    Id INT PRIMARY KEY IDENTITY(1,1) NOT NULL,
+    Name NVARCHAR(100) NOT NULL UNIQUE CHECK (Name != ''),
+    Dean NVARCHAR(MAX) NOT NULL CHECK (Dean != '')
+);
+
+CREATE TABLE Departments (
+    Id INT PRIMARY KEY IDENTITY(1,1) NOT NULL,
+    Financing MONEY NOT NULL DEFAULT 0 CHECK (Financing >= 0),
+    Name NVARCHAR(100) NOT NULL UNIQUE CHECK (Name != ''),
+    FacultyId INT NOT NULL REFERENCES Faculties(Id)
+);
+
+CREATE TABLE Teachers (
+    Id INT PRIMARY KEY IDENTITY(1,1) NOT NULL,
+    EmploymentDate DATE NOT NULL CHECK (EmploymentDate >= '1990-01-01'),
+    Name NVARCHAR(MAX) NOT NULL CHECK (Name != ''),
+    Premium MONEY NOT NULL DEFAULT 0 CHECK (Premium >= 0),
+    Salary MONEY NOT NULL CHECK (Salary > 0),
+    Surname NVARCHAR(MAX) NOT NULL CHECK (Surname != ''),
+    IsAssistant BIT NOT NULL DEFAULT 0,
+    IsProfessor BIT NOT NULL DEFAULT 0,
+    Position NVARCHAR(50) NOT NULL,
+    DepartmentId INT REFERENCES Departments(Id)
+);
+
+CREATE TABLE Groups (
+    Id INT PRIMARY KEY IDENTITY(1,1) NOT NULL,
+    Name NVARCHAR(10) NOT NULL UNIQUE CHECK (Name != ''),
+    Rating INT NOT NULL CHECK (Rating >= 0 AND Rating <= 5),
+    Year INT NOT NULL CHECK (Year >= 1 AND Year <= 5),
+    DepartmentId INT NOT NULL REFERENCES Departments(Id)
+);
+
+CREATE TABLE Subjects (
+    Id INT PRIMARY KEY IDENTITY(1,1) NOT NULL,
+    Name NVARCHAR(100) NOT NULL UNIQUE CHECK (Name != '')
+);
+
+CREATE TABLE Lectures (
+    Id INT PRIMARY KEY IDENTITY(1,1) NOT NULL,
+    DayOfWeek INT NOT NULL CHECK (DayOfWeek >= 1 AND DayOfWeek <= 7),
+    LectureRoom NVARCHAR(MAX) NOT NULL CHECK (LectureRoom != ''),
+    SubjectId INT NOT NULL REFERENCES Subjects(Id),
+    TeacherId INT NOT NULL REFERENCES Teachers(Id)
+);
+
+CREATE TABLE GroupsLectures (
+    Id INT PRIMARY KEY IDENTITY(1,1) NOT NULL,
+    GroupId INT NOT NULL REFERENCES Groups(Id),
+    LectureId INT NOT NULL REFERENCES Lectures(Id)
+);
+
+INSERT INTO Faculties (Name, Dean) VALUES
+('Computer Science', 'Dr. Anderson'),
+('Mathematics', 'Dr. Peterson'),
+('Physics', 'Dr. Thompson'),
+('Economics', 'Dr. Martinez'),
+('Engineering', 'Dr. Robinson');
+
+INSERT INTO Departments (Name, Financing, FacultyId) VALUES
+('Software Development', 50000, 1),
+('Applied Mathematics', 10000, 2),
+('Theoretical Physics', 30000, 3),
+('Microeconomics', 8000, 4),
+('Mechanical Engineering', 55000, 5),
+('Database Systems', 15000, 1),
+('Artificial Intelligence', 45000, 1);
+
+INSERT INTO Teachers (Name, Surname, Salary, Premium, EmploymentDate, IsAssistant, IsProfessor, Position, DepartmentId) VALUES
+('John', 'Smith', 1200, 500, '2010-09-01', 0, 1, 'Professor', 1),
+('Jane', 'Doe', 800, 300, '2008-03-15', 1, 0, 'Assistant', 1),
+('Michael', 'Johnson', 1100, 450, '2005-01-20', 0, 1, 'Professor', 7),
+('Emily', 'Williams', 600, 180, '2012-08-10', 1, 0, 'Assistant', 2),
+('David', 'Brown', 1050, 400, '2000-06-05', 0, 1, 'Professor', 6),
+('Sarah', 'Jones', 500, 150, '2015-02-14', 1, 0, 'Assistant', 1),
+('Robert', 'Davis', 900, 350, '1995-11-30', 0, 0, 'Lecturer', 3),
+('Lisa', 'Miller', 1100, 500, '2003-04-25', 0, 1, 'Professor', 4),
+('James', 'Wilson', 450, 120, '2018-09-01', 1, 0, 'Assistant', 5),
+('Maria', 'Garcia', 1300, 600, '1992-07-15', 0, 1, 'Professor', 1),
+('Thomas', 'Anderson', 520, 170, '2016-05-20', 1, 0, 'Assistant', 7),
+('Patricia', 'Taylor', 1150, 550, '1998-02-10', 0, 1, 'Professor', 2),
+('Dave', 'McQueen', 1400, 700, '2001-01-01', 0, 1, 'Professor', 1),
+('Jack', 'Underhill', 900, 200, '2017-03-03', 0, 0, 'Lecturer', 6);
+
+INSERT INTO Groups (Name, Rating, Year, DepartmentId) VALUES
+('CS-101', 5, 1, 1),
+('CS-201', 4, 2, 6),
+('MA-101', 5, 1, 2),
+('PH-301', 3, 3, 3),
+('EC-401', 4, 4, 4),
+('EN-501', 5, 5, 5),
+('CS-502', 2, 5, 7),
+('MA-503', 3, 5, 2),
+('PH-504', 4, 5, 3);
+
+INSERT INTO Subjects (Name) VALUES
+('Database Theory'),
+('Programming'),
+('Calculus'),
+('Quantum Mechanics'),
+('Microeconomics Principles'),
+('Engineering Graphics'),
+('Neural Networks');
+
+INSERT INTO Lectures (DayOfWeek, LectureRoom, SubjectId, TeacherId) VALUES
+(1, 'A101', 2, 1),
+(1, 'D201', 3, 12),
+(2, 'A101', 2, 1),
+(3, 'D201', 7, 3),
+(4, 'B303', 1, 5),
+(4, 'B303', 1, 14),
+(5, 'C404', 5, 8),
+(5, 'D201', 4, 7),
+(5, 'A101', 6, 9),
+(6, 'B303', 2, 13),
+(6, 'C404', 7, 3),
+(7, 'A101', 2, 13);
+
+INSERT INTO GroupsLectures (GroupId, LectureId) VALUES
+(1, 1), (1, 2),
+(2, 4), (2, 5),
+(3, 2), (3, 3),
+(4, 8),
+(5, 7),
+(6, 9),
+(7, 3), (7, 11),
+(1, 10), (1, 12),
+(2, 6);
+
+GO
+
+SELECT
+    COUNT(T.Id) AS 'Number of Teachers'
+FROM Teachers AS T
+JOIN Departments AS D ON T.DepartmentId = D.Id
+WHERE D.Name = 'Software Development';
+
+SELECT
+    COUNT(L.Id) AS 'Number of Lectures'
+FROM Lectures AS L
+JOIN Teachers AS T ON L.TeacherId = T.Id
+WHERE T.Name = 'Dave' AND T.Surname = 'McQueen';
+
+SELECT
+    COUNT(Id) AS 'Number of Classes in D201'
+FROM Lectures
+WHERE LectureRoom = 'D201';
+
+SELECT
+    LectureRoom AS 'Lecture Room',
+    COUNT(Id) AS 'Number of Lectures'
+FROM Lectures
+GROUP BY LectureRoom
+ORDER BY 'Number of Lectures' DESC;
+
+SELECT
+    COUNT(DISTINCT GL.GroupId) AS 'Number of Groups Attending Jack Underhill''s Lectures'
+FROM Teachers AS T
+JOIN Lectures AS L ON T.Id = L.TeacherId
+JOIN GroupsLectures AS GL ON L.Id = GL.LectureId
+WHERE T.Name = 'Jack' AND T.Surname = 'Underhill';
+
+SELECT
+    AVG(T.Salary) AS 'Average Salary'
+FROM Teachers AS T
+JOIN Departments AS D ON T.DepartmentId = D.Id
+JOIN Faculties AS F ON D.FacultyId = F.Id
+WHERE F.Name = 'Computer Science';
+
+SELECT
+    MIN(Rating) AS 'Minimum Rating',
+    MAX(Rating) AS 'Maximum Rating'
+FROM Groups;
+
+SELECT
+    AVG(Financing) AS 'Average Financing Fund'
+FROM Departments;
+
+SELECT
+    T.Name + ' ' + T.Surname AS 'Full Teacher Name',
+    COUNT(DISTINCT L.SubjectId) AS 'Number of Subjects'
+FROM Teachers AS T
+LEFT JOIN Lectures AS L ON T.Id = L.TeacherId
+GROUP BY T.Name, T.Surname
+ORDER BY 'Number of Subjects' DESC;
+
+SELECT
+    CASE L.DayOfWeek
+        WHEN 1 THEN 'Monday'
+        WHEN 2 THEN 'Tuesday'
+        WHEN 3 THEN 'Wednesday'
+        WHEN 4 THEN 'Thursday'
+        WHEN 5 THEN 'Friday'
+        WHEN 6 THEN 'Saturday'
+        WHEN 7 THEN 'Sunday'
+    END AS 'Day of Week',
+    COUNT(L.Id) AS 'Number of Lectures'
+FROM Lectures AS L
+GROUP BY L.DayOfWeek
+ORDER BY L.DayOfWeek;
+
+SELECT
+    L.LectureRoom AS 'Lecture Room',
+    COUNT(DISTINCT T.DepartmentId) AS 'Number of Departments'
+FROM Lectures AS L
+JOIN Teachers AS T ON L.TeacherId = T.Id
+GROUP BY L.LectureRoom
+ORDER BY 'Number of Departments' DESC;
+
+SELECT
+    F.Name AS 'Faculty',
+    COUNT(DISTINCT L.SubjectId) AS 'Number of Subjects'
+FROM Faculties AS F
+JOIN Departments AS D ON F.Id = D.FacultyId
+JOIN Teachers AS T ON D.Id = T.DepartmentId
+JOIN Lectures AS L ON T.Id = L.TeacherId
+GROUP BY F.Name
+ORDER BY 'Number of Subjects' DESC;
+
+SELECT
+    T.Name + ' ' + T.Surname AS 'Teacher',
+    L.LectureRoom AS 'Lecture Room',
+    COUNT(L.Id) AS 'Number of Lectures'
+FROM Lectures AS L
+JOIN Teachers AS T ON L.TeacherId = T.Id
+GROUP BY T.Name, T.Surname, L.LectureRoom
+ORDER BY T.Surname, L.LectureRoom;
